@@ -143,6 +143,14 @@ function place_mdn_feature(root,path,compat, group_parent, i=0) {
     }
 }
 
+function find_earliest_statement(statements) {
+    statements = statements.toReversed();
+    if(statements.find(s => !s.partial_implementation)) {
+        statements = statements.filter(s => !s.partial_implementation);
+    }
+    return statements[0];
+}
+
 class Feature {
     constructor(name, compat) {
         this.name = name;
@@ -157,7 +165,7 @@ class Feature {
     calc_supported_versions() {
         let support = {};
         for(let [agent, support_statements] of Object.entries(this.compat.support)) {
-            const statement = Array.isArray(support_statements) ? support_statements.toReversed()[0] : support_statements;
+            const statement = Array.isArray(support_statements) ? find_earliest_statement(support_statements) : support_statements;
             if(statement === 'mirror') {
                 // TODO
             }
